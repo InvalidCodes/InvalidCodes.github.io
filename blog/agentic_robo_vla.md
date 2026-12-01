@@ -1,425 +1,107 @@
 ---
 title: What Is a VLA For in Agentic Robotics?
-subtitle: From the Whole Robot Brain to a Steerable Physical Skill Layer, and Why the Interface Between Agent and VLA Now Matters Most
+subtitle: "Putting a planner above a policy is an old idea. In 2026 the interface between them became the research question."
 date: 2026-09-27
-description: Agentic robotics is not replacing vision language action models. It is clarifying their job as the physical intelligence layer that turns intent into reliable action.
+description: "A look at how 2026 work treats the boundary between a reasoning agent and a vision-language-action policy, and at the opposite bet of folding the agent into the policy."
 tags: [VLA, Agentic]
 lang: en
 ---
 
-# What Is a VLA For in Agentic Robotics?
+Give a household robot one instruction: clean the kitchen.
 
-## 1. The question sounds like a competition
+A vision-language-action model, or VLA, takes camera images and a sentence and outputs motor commands. The original pitch, with models like π₀, was that one large network could do the whole job. [^pi0] Much of this year's work instead puts something above the policy: a planner with memory, tools, and the ability to check its work and retry. People have started calling this agentic robotics.
 
-Imagine a household robot that receives one instruction:
+That raises an obvious question. If the robot has an agent, what is the VLA for?
 
-> Clean the kitchen.
+The tempting answer is that the VLA is being replaced. I don't think that's what the papers show. The split between a planner and a policy is several years old. What changed in 2026 is that the boundary between the two became something people design, measure, and argue about.
 
-A few years ago, the dream was easy to describe. Build one large model that sees the room, understands the sentence, decides what to do, and directly outputs robot actions.
+## The split is not new
 
-That dream helped make the **vision language action model**, or **VLA**, one of the central ideas in modern robot learning. A VLA takes visual observations and language as input, then produces actions. Physical Intelligence's original π₀ was a representative example of this generalist direction. It was presented as a model that could control different robot types and directly output low level motor commands from multimodal input. [^pi0]
+Cleaning a kitchen takes more than knowing how to pick up a plate. The robot has to remember what it already cleaned, choose what to do next, notice that a grasp failed, and change the plan when a cup isn't where it expected. None of these is a harder version of motor control. They are a different kind of problem, and people have been separating the two for a while:
 
-Then Agentic Robotics became increasingly visible.
+- **SayCan** (2022) had a language model choose among pretrained skills, scored by how feasible each one looked in the current scene. [^saycan]
+- **Hi Robot** (February 2025) put a VLM on top that issues language commands to a low-level VLA. [^hirobot]
+- **π₀.₅** (April 2025) uses one model in two steps. It first predicts the next subtask as text, then the actions for it. [^pi05]
+- **Gemini Robotics 1.5** (late 2025) pairs an embodied reasoning model that plans and calls tools with a VLA that executes. [^gemini15]
 
-Now the robot is no longer imagined as one model that does everything. Instead, people talk about planning, memory, tool use, verification, recovery, world models, and specialized skills.
+So "agent plus VLA" was already the default design before this year. Three things were added to it.
 
-That creates an obvious question:
+## Policies became steerable
 
-**If the robot now has an Agent, what is left for the VLA to do?**
+π₀.₇, released in April 2026, widens what the policy can be told. Besides the task, its prompt can include a subtask instruction, subgoal images showing the desired outcome, episode metadata such as speed and quality, and the control mode. At run time the subtask text comes from a high-level policy and the subgoal images from a lightweight world model. [^pi07]
 
-The tempting answer is that VLA is being replaced.
+The paper's example is an air fryer the robot had never used. A person talks the robot through loading a sweet potato, step by step. Those spoken instructions are then used to fine-tune a high-level policy that runs the task with no human involved.
 
-That answer is too simple.
+There are two ways to read this. One is that the VLA now has more channels through which an upper layer can say how to do something, and not only what to do. The other is closer to the paper's own emphasis. Detailed context lets the model train on mixed-quality data, including failures and non-robot data, because it can tell the good episodes from the bad. And the high-level policy is the same architecture fine-tuned for a different output, on a model that already has a memory system built in.
 
-What is actually happening is more interesting. VLA is moving from being imagined as the entire robot brain toward becoming the physical intelligence layer that turns intent into reliable action. In some systems it becomes a downstream controller. In others it becomes a callable skill. In still others, agentic abilities are being folded back into the VLA itself.
+So π₀.₇ supports "the VLA is a tool for an agent" and "the agent is another copy of the VLA" about equally well. I come back to that below.
 
-The role is changing, but the role is also becoming easier to define.
+## The interface became the experiment
 
-## 2. Why a single VLA is not enough for a long task
+Several papers this year stopped asking whether to use a hierarchy and started asking what crosses the boundary.
 
-Suppose our robot already knows how to pick up a plate, open a drawer, wipe a surface, and place an object.
+A June study of hierarchical VLA agents puts existing systems into one framework and varies the planner, the controller, the rule for switching between them, and how observations and memory are shown to the planner. Its conclusion is that a well-designed hierarchy beats both a flat VLA and a naive hierarchy. Adding a planner on top is not enough. [^hivla]
 
-That still does not mean it knows how to clean a kitchen.
+**2AM** runs the cleanest experiment on memory. The agent holds all task memory. The action model takes RGB input only and remembers nothing within an episode. The agent sends it a subtask in language plus optional 2D hints for where to grasp, place, or move, and the policy is trained with dropped and noisy hints so it tolerates an imperfect agent. On LIBERO-Mem this reaches 76.3% average completion against 14.8% for the strongest reported baseline. Strict success is still only 11.8%. [^2am] The claim is that memory can live entirely on the agent side, and that a policy's ceiling depends partly on how precisely the agent can steer it.
 
-The long task contains a different set of problems.
+**VLAs-as-Tools** adds a return channel. A VLM agent picks among specialized VLA tools, and each tool reports its progress during execution, so the agent replans when something happens and doesn't need to poll. On three real Franka tasks success rises from 16.7% to 58.3% with matched data and compute. [^vlatools]
 
-The robot must remember what it has already cleaned. It must decide which object matters next. It must notice when a grasp failed. It must change the plan when a cup is not where it expected. It may need to retry, skip a step, or choose another strategy.
+**RoboHarness** widens the set of things the agent can call to VLAs, world-action models, RL policies, and task-and-motion planners, and concentrates on the handoff between them, where the next policy starts from a state it never saw in training. [^roboharness]
 
-These problems are not simply harder versions of motor control.
+**τ₀-VLA** adds deliberation. Its high-level policy can search over alternative subtasks with a world model before committing, and the paper reports that more test-time computation improves next-subtask accuracy and closed-loop success. [^tau0]
 
-They are problems of **task state, planning, memory, verification, and recovery**.
+Taken together, these define a vocabulary for the boundary. Going down: language, a visual goal, spatial hints, a strategy. Coming back up: progress and failure. The open variable is how much has to cross for the lower policy to do what the upper one meant.
 
-A useful first abstraction is therefore:
+## The opposite bet
 
-```text
-User instruction
-      ↓
-Agent or planner
-      ↓
-subtask
-      ↓
-VLA policy
-      ↓
-robot action
-```
+Other groups are moving the agent into the policy.
 
-The Agent answers a question such as:
+**ART** fine-tunes a VLA to call tool modules itself, for low-level vision, affordances, and embodiment support. There is no separate agent above it. [^art]
 
-> What should I do next?
+**G0.5** goes further. A single autoregressive transformer emits reasoning tokens (task decomposition, object grounding, action hints) and action tokens in one stream, with a visual memory module inside the model. On real-world fine-tuning it reports 76.7% against 53.3% for π₀.₅. [^g05]
 
-The VLA answers a different question:
+G0.5 and 2AM disagree directly about where memory belongs, and both report large gains. They use different benchmarks, so neither result says anything about the other.
 
-> Given this intended physical subtask and what I currently see, how should I move?
+## So what is the VLA for?
 
-This distinction is not perfect. Modern VLAs can contain reasoning, and modern agents can use geometry and control tools. But it explains why Agentic Robotics does not automatically remove the need for VLA.
+It depends on which bet wins.
 
-Long-horizon reasoning and contact-rich control are different bottlenecks.
+Under the modular bet, the VLA is the part that turns a bounded intent into contact-rich motion. A good one is steerable, follows hints precisely, works across robots, and reports back when it is stuck. This is a narrower job than "the whole robot brain" and an easier one to evaluate.
 
-## 3. π₀.₇ was already pointing toward this split
+Under the unified bet, there is no separate thing to call a VLA. Reasoning and action share weights, and the interface is a stream of tokens inside one model.
 
-π₀.₇ was released by Physical Intelligence on April 16, 2026, only about five months before this literature snapshot. It is therefore not an old model in calendar time. [^pi07]
+I don't think the evidence picks a side yet. None of the papers above compares the two designs on the same tasks with the same data. Three results would change my mind in one direction or the other:
 
-What makes it important for this discussion is not merely that it is a stronger VLA.
+- a head-to-head on a memory-heavy benchmark such as LIBERO-Mem
+- how steerable policies behave when the agent's hints are wrong, which 2AM trains for but which deserves its own stress test
+- whether unified models keep their advantage as tasks get longer
 
-Its deeper idea is **steerability**.
-
-Instead of conditioning only on a broad language instruction, π₀.₇ can use richer context about how a task should be performed. Its prompting framework can include language that describes subtasks, metadata such as speed or quality, control modality labels, and visual subgoals that show a desired future state. At test time, visual subgoals can even be produced by a lightweight world model. [^pi07]
-
-That changes the role of the policy.
-
-A simple VLA interface looks like this:
-
-```text
-"Put the cup in the drawer"
-            ↓
-           VLA
-            ↓
-        robot motion
-```
-
-A steerable action model can receive something richer:
-
-```text
-task instruction
-+
-current subtask
-+
-visual subgoal
-+
-strategy information
-+
-control context
-        ↓
-       VLA
-        ↓
-    robot motion
-```
-
-This is a crucial step toward Agentic Robotics because an upper layer now has more ways to tell the action model what it means.
-
-π₀.₇ even demonstrates a high level policy that generates language subtasks for an air fryer task, while a world model provides subgoal images that condition the VLA. Its final discussion also points toward future systems that reason about possible strategies, ground those thoughts into actions, observe the outcome, and revise the plan. [^pi07]
-
-So π₀.₇ should not be read as the final answer to Agentic Robotics.
-
-It is better understood as an action model becoming easier for an Agent to steer.
-
-## 4. The real frontier is the interface
-
-Once we accept a hierarchy, a harder question appears.
-
-What exactly should travel from the Agent to the VLA?
-
-Language is the simplest answer:
-
-```text
-Agent → "pick up the blue cup" → VLA
-```
-
-But language can be underspecified.
-
-It may not say where to grasp. It may not say which side to approach from. It may not specify the desired final pose. It may not express a temporary motion constraint that matters for the next two seconds.
-
-This turns the interface itself into a research problem.
-
-A September 2026 paper called **2AM** makes this unusually explicit. Its Agent holds the task memory, while the Action Model is episodically stateless. The Agent converts its memory into subtask language and optional two dimensional grasp, place, and move hints. The VLA is trained to respond to these hints even when they are imperfect. [^2am]
-
-The important idea is larger than one architecture.
-
-**Memory does not necessarily need to live inside the action policy.**
-
-An Agent may remember the episode, reason about progress, and communicate only the information the VLA needs right now.
-
-This suggests a broader interface vocabulary:
-
-```text
-Agent memory
-    ↓
-language subgoal
-visual target
-grasp hint
-place hint
-motion hint
-strategy
-    ↓
-VLA
-```
-
-The research question is no longer just whether the system should be hierarchical.
-
-It becomes:
-
-**How much information must cross the boundary for the lower policy to behave as the upper Agent intends?**
-
-## 5. A hierarchy is not automatically better
-
-Once hierarchical systems became popular, another problem appeared.
-
-People could combine a VLM planner and a VLA controller in many different ways, but there was no guarantee that the hierarchy itself was well designed.
-
-A June 2026 study on hierarchical VLA agents examined choices such as the planner, the controller, the mechanism that switches between them, the observation representation, and the memory representation. Its main lesson is that system design matters. A carefully designed hierarchy can outperform both flat VLA control and a naive hierarchy, but simply adding a planner above a VLA is not enough. [^hivla]
-
-This matters because "Agent plus VLA" can hide many different systems.
-
-For example:
-
-```text
-Agent plans once
-      ↓
-VLA executes for a long time
-```
-
-is very different from:
-
-```text
-Agent checks progress
-      ↓
-VLA executes a bounded subtask
-      ↓
-Agent receives new evidence
-      ↓
-Agent replans
-```
-
-The second system creates a closed loop at the task level.
-
-The key question is not whether there are two models.
-
-The key question is how information, responsibility, and control are divided between them.
-
-## 6. VLA can become a physical skill API
-
-There is an even more modular interpretation.
-
-Instead of one Agent calling one VLA, imagine an Agent choosing among several physical skills.
-
-```text
-                 ┌→ general VLA
-                 │
-Agent or router ─┼→ dexterous VLA
-                 │
-                 ├→ RL policy
-                 │
-                 └→ task and motion planner
-```
-
-This is close to the idea behind **VLAs as Tools**, which assigns global reasoning and recovery to a high level VLM agent while specialized VLA tools execute bounded physical operations. The interface also returns execution progress so the Agent can decide when replanning is needed. [^vlastools]
-
-**RoboHarness** pushes the same modular idea further. It treats heterogeneous robot policies as reusable agentic skills and studies how to route among VLAs, reinforcement learning policies, and task and motion planning systems while handling the difficult transitions between them. [^roboharness]
-
-This changes the status of VLA in a subtle way.
-
-VLA is no longer required to be the whole robot.
-
-But it can become something equally important:
-
-**a general physical skill that an intelligent system knows how to call.**
-
-The analogy to software agents is useful. A software Agent may call search, code execution, or a database. A robot Agent may call a VLA, a navigation policy, a motion planner, or a specialized controller.
-
-The analogy stops being literal because physical execution has continuous dynamics and safety constraints. Still, it captures the architectural change.
-
-## 7. World models add another layer
-
-Long tasks do not only require memory.
-
-Sometimes the robot must reason about consequences.
-
-Suppose the Agent considers two ways to clear a crowded counter. It may want to know which option is likely to produce a useful future state before committing to one.
-
-This is where a world model can enter the hierarchy.
-
-```text
-Agent
-  ↓
-candidate subtask
-  ↓
-World model
-  ↓
-predicted consequence
-  ↓
-Agent selects
-  ↓
-VLA executes
-```
-
-τ₀-VLA, released in the summer of 2026, is a clear example. It uses a memory-augmented high level policy to propose the next subtask. When additional reasoning is useful, a world model can support test-time search over alternatives. A generalist low level VLA then executes the selected subtask. [^tau0]
-
-This makes an important distinction visible.
-
-The Agent decides what should happen next.
-
-The world model helps reason about what might happen.
-
-The VLA makes something happen in the physical world.
-
-Again, these roles do not have to remain separate forever. But separating them helps us understand the computational problem.
-
-## 8. The opposite trend is happening too
-
-So far, the story sounds like VLA is being pushed downward into a modular stack.
-
-But 2026 also shows the opposite movement.
-
-Some researchers are trying to make the VLA itself more agentic.
-
-**ART** adds on-the-fly tool use to VLA models, allowing the model to invoke external modules for perception, affordance, or embodiment support. The point is not to place a completely separate Agent above the VLA. The VLA itself becomes capable of deciding when tools should help its action generation. [^art]
-
-**G0.5** goes further in another direction. Instead of using a pretrained VLM mainly as a context encoder plus a separate flow-matching action expert, it uses one autoregressive transformer stream for both reasoning and action tokens. Its reasoning stream includes task decomposition, grounding, and action hints, while the same model also produces the robot actions. [^g05]
-
-This creates a second possible future:
-
-```text
-reason
-  ↓
-ground
-  ↓
-act
-  ↓
-observe
-  ↓
-reason again
-```
-
-inside a more unified model.
-
-So there are at least two broad research directions.
-
-One direction separates responsibilities more cleanly.
-
-```text
-Agent + world model + VLA tools
-```
-
-The other direction tries to reunify them.
-
-```text
-Agentic VLA
-```
-
-Neither has fully won.
-
-That is exactly why the field is interesting.
-
-## 9. What changed between April and September 2026
-
-This also explains why π₀.₇ can feel older than five months.
-
-The model itself is recent. The research question has simply moved very fast.
-
-In April, a central question was:
-
-> How can one generalist VLA become more compositional and steerable?
-
-π₀.₇ gave a strong answer through diverse prompting, visual subgoals, and broader conditioning. [^pi07]
-
-By the summer, the question became:
-
-> How should a planner and an action model divide the work?
-
-Hierarchical VLA studies, VLAs as Tools, RoboHarness, and τ₀-VLA pushed this direction. [^hivla] [^vlastools] [^roboharness] [^tau0]
-
-By August and September, an even sharper question appeared:
-
-> What should the interface contain, who should own memory, when should the system invoke tools or a world model, and should reasoning remain outside the action model at all?
-
-2AM, ART, and G0.5 are different answers to that question. [^2am] [^art] [^g05]
-
-This is why saying only that "VLA becomes the downstream part of a hierarchy" is directionally correct but incomplete.
-
-The hierarchy itself is now the research object.
-
-## 10. VLA has less territory, but a clearer job
-
-Return to the kitchen robot.
-
-An end-to-end dream asks one model to clean the entire kitchen.
-
-The emerging agentic view asks a system to keep track of the task, decide what matters next, predict consequences when necessary, call the right physical skill, observe what actually happened, and recover from mistakes.
-
-Where does VLA fit?
-
-It still owns one of the hardest bridges in robotics:
-
-**turning semantic intent into high dimensional, continuous, contact-rich physical behavior.**
-
-That role may be narrower than "the whole robot brain."
-
-But narrower does not mean less important.
-
-In fact, the narrower definition makes it easier to see what a good VLA should optimize for. It should be controllable by an upper layer. It should follow bounded physical intents precisely. It should expose useful progress or failure signals. It should work across tasks and embodiments. It may need to accept language, visual goals, geometric hints, or richer forms of guidance.
-
-Physical Intelligence described a related vision in February 2026 as a **physical intelligence layer**, something robotics applications could build on rather than rebuilding the entire intelligence stack for every robot. [^pilayer]
-
-That framing now looks increasingly natural.
-
-The most interesting question is therefore not:
-
-> Will Agentic Robotics replace VLA?
-
-A better question is:
-
-> **What is the right contract between reasoning and acting?**
-
-If the upper layer knows the task, remembers the past, and imagines possible futures, what must it tell the action model?
-
-If the action model fails, what must it tell the Agent?
-
-Should there be one general VLA or a family of physical skills?
-
-When should a world model be consulted?
-
-And eventually, should these modules remain separate, or should reasoning and action collapse back into one model?
-
-Those questions are more precise than the original competition between Agentic Robotics and VLA.
-
-They also reveal the larger shift.
-
-VLA is not disappearing.
-
-It is being repositioned from a claim about the entire robot intelligence stack into a foundation for physical execution, while Agentic Robotics studies how that physical intelligence should be organized, instructed, remembered, checked, and combined.
-
-The field has not moved beyond VLA.
-
-It has started asking what VLA is actually for.
+What I'm fairly sure of is that "will agents replace VLAs" is the wrong question. Even a fully unified model still has to produce motor commands. The useful question is what the contract between reasoning and acting should contain: what goes down, what comes back up, and who remembers.
 
 ## References and version notes
 
-[^pi0]: Physical Intelligence, *π₀: Our First Generalist Policy*. Published October 31, 2024. <https://www.pi.website/blog/pi0>. Supports the description of π₀ as a generalist multimodal robot policy that directly outputs low level actions.
+[^pi0]: Physical Intelligence, *π₀: Our First Generalist Policy*. October 31, 2024. <https://www.pi.website/blog/pi0>
 
-[^pi07]: Physical Intelligence, *π₀.₇: a Steerable Model with Emergent Capabilities*. Published April 16, 2026. <https://www.pi.website/blog/pi07>. Supports the descriptions of multimodal conditioning, language coaching, visual subgoals, high level subtask generation, and the proposed reasoning and reflection direction.
+[^saycan]: Ahn et al. *Do As I Can, Not As I Say: Grounding Language in Robotic Affordances*. [arXiv:2204.01691](https://arxiv.org/abs/2204.01691), April 2022.
 
-[^2am]: *2AM: Grounding Agent-Side Memory as Guidance for Steerable Action Models in Long-Horizon Manipulation*. [arXiv:2609.11308](https://arxiv.org/abs/2609.11308). First submitted September 10, 2026. Supports the separation of Agent-side task memory from an episodically stateless Action Model and the use of language plus spatial hints.
+[^hirobot]: *Hi Robot: Open-Ended Instruction Following with Hierarchical Vision-Language-Action Models*. [arXiv:2502.19417](https://arxiv.org/abs/2502.19417), February 2025.
 
-[^hivla]: *What Matters in Orchestrating Robot Policies: A Systematic Study of Hierarchical VLA Agents*. [arXiv:2606.10267](https://arxiv.org/abs/2606.10267). First submitted June 9, 2026. Supports the discussion of planner, controller, switching, observation, and memory design choices in hierarchical VLA systems.
+[^pi05]: *π₀.₅: a Vision-Language-Action Model with Open-World Generalization*. [arXiv:2504.16054](https://arxiv.org/abs/2504.16054), April 2025.
 
-[^vlastools]: *Towards Long-horizon Embodied Agents with Tool-Aligned Vision-Language-Action Models*. [arXiv:2605.13119](https://arxiv.org/abs/2605.13119). First submitted May 13, 2026. Supports the VLAs-as-Tools framing and progress-aware replanning interface.
+[^gemini15]: *Gemini Robotics 1.5: Pushing the Frontier of Generalist Robots with Advanced Embodied Reasoning, Thinking, and Motion Transfer*. [arXiv:2510.03342](https://arxiv.org/abs/2510.03342), October 2025.
 
-[^roboharness]: *RoboHarness: Memory-Driven Orchestration of Heterogeneous Robot Policies for Long-Horizon Planning*. [arXiv:2607.18060](https://arxiv.org/abs/2607.18060). First submitted July 20, 2026. Supports the orchestration of VLAs, reinforcement learning policies, and task and motion planning systems as reusable agentic skills.
+[^pi07]: Physical Intelligence, *π₀.₇: a Steerable Generalist Robotic Foundation Model with Emergent Capabilities*. [arXiv:2604.15483](https://arxiv.org/abs/2604.15483), April 16, 2026.
 
-[^tau0]: *τ₀-VLA: a Hierarchical Robot Foundation Model with World-Model-Guided Test-Time Computation*. [arXiv:2608.16885](https://arxiv.org/abs/2608.16885). 2026. Project release dated July 27, 2026. <https://tau0-vla.github.io/>. Supports the memory-augmented high level policy, world-model-guided search, and generalist low level VLA architecture.
+[^hivla]: *What Matters in Orchestrating Robot Policies: A Systematic Study of Hierarchical VLA Agents*. [arXiv:2606.10267](https://arxiv.org/abs/2606.10267), June 2026.
 
-[^art]: *Evolve Vision-Language-Action Model into an Agent with On-the-fly Tool-use*. [arXiv:2608.14047](https://arxiv.org/abs/2608.14047). First submitted August 14, 2026. Supports the ART framework for adding agentic tool use to VLA models.
+[^2am]: *2AM: Grounding Agent-Side Memory as Guidance for Steerable Action Models in Long-Horizon Manipulation*. [arXiv:2609.11308](https://arxiv.org/abs/2609.11308), September 2026.
 
-[^g05]: *G0.5: One Autoregressive Stream for Robot Reasoning and Action*. [arXiv:2608.11739](https://arxiv.org/abs/2608.11739). First submitted August 12, 2026. Supports the unified autoregressive stream that interleaves reasoning related tokens and robot action tokens.
+[^vlatools]: *Towards Long-horizon Embodied Agents with Tool-Aligned Vision-Language-Action Models*. [arXiv:2605.13119](https://arxiv.org/abs/2605.13119), May 2026.
 
-[^pilayer]: Physical Intelligence, *The Physical Intelligence Layer*. Published February 24, 2026. <https://www.pi.website/blog/partner>. Supports the analogy between general purpose robot foundation models and an intelligence layer that robotics applications can build on.
+[^roboharness]: *RoboHarness: Memory-Driven Orchestration of Heterogeneous Robot Policies for Long-Horizon Planning*. [arXiv:2607.18060](https://arxiv.org/abs/2607.18060), July 2026.
+
+[^tau0]: *τ₀-VLA: a Hierarchical Robot Foundation Model with World-Model-Guided Test-Time Computation*. [arXiv:2608.16885](https://arxiv.org/abs/2608.16885), August 2026. <https://tau0-vla.github.io/>
+
+[^art]: *Evolve Vision-Language-Action Model into an Agent with On-the-fly Tool-use*. [arXiv:2608.14047](https://arxiv.org/abs/2608.14047), August 2026.
+
+[^g05]: *G0.5: One Autoregressive Stream for Robot Reasoning and Action*. [arXiv:2608.11739](https://arxiv.org/abs/2608.11739), August 2026.
