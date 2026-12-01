@@ -116,12 +116,19 @@
             </article>
             <article class="work-item">
               <div class="publication-visual">
-                <span class="publication-badge">arXiv 2027</span>
+                <span class="publication-badge">arXiv 2026</span>
                 <img class="publication-image publication-wide" src="assets/images/publications/civtelescope-scoreboard-trap.webp" width="1900" height="470" alt="Freeciv scoreboard trap and CivTelescope comparison from Figure 1">
               </div>
               <div>
-                <h3>Replay-Grounded Signals for Long-Horizon Civilization Agents</h3>
-                <p class="meta authors">Yanchen Liu, Xinyu Che, Brihi Joshi, Renzo Fukuda, Junhua Liu, Ruifeng Li, <span class="author-me">Yunfei Ge</span>, Hang Yan, Xiang Ren · ICLR 2027 under review</p>
+                <h3>Rome Wasn't Built in One Turn: Replay-Grounded Reward Signals for Long-Horizon Freeciv Agents</h3>
+                <p class="meta authors">Yanchen Liu*, Xinyu Che*, Brihi Joshi*, Renzo Fukuda, Junhua Liu, Ruifeng Li, <span class="author-me">Yunfei Ge</span>, Hang Yan, Xiang Ren · ICLR 2027 under review</p>
+                <a class="text-link" href="https://arxiv.org/abs/2610.41264" target="_blank" rel="noopener noreferrer">Paper</a>
+                <a class="text-link" href="https://github.com/jamesnulliu/CivMarshmallow" target="_blank" rel="noopener noreferrer">Code</a>
+                <a class="text-link" href="https://huggingface.co/collections/CivMarshmallow/civmarshmallow" target="_blank" rel="noopener noreferrer">Checkpoints</a>
+                <details class="publication-details">
+                  <summary>Details</summary>
+                  <p>A higher score partway through a strategy game can predict a worse outcome. We call this a scoreboard trap and find it in 8–68% of position pairs across eight games. In Freeciv, <strong>CivHarness</strong> branches and replays saved positions to measure their future outcomes. <strong>CivTelescope</strong> learns from those replays to rank pairs of positions, reaching 77.5% accuracy on held-out scoreboard traps. Using this judge as a dense reward, <strong>CivMarshmallow</strong> improves midgame score gains by 77% over training with the end-of-game reward alone. For the full 120-turn game, switching to the judge later in play yields the highest final score among the tested reward schemes.</p>
+                </details>
               </div>
             </article>
             <article class="work-item" data-selected-rank="1">
