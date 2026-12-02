@@ -1,5 +1,6 @@
 """Regression checks for the drop-in Markdown publishing contract."""
 from contextlib import redirect_stdout
+from hashlib import sha256
 from io import StringIO
 from pathlib import Path
 import shutil
@@ -122,6 +123,24 @@ Inline \(C_L\) and $x^2$ stay mathematical.
         self.assertNotIn("COLLECTED ALONG THE WAY", archive)
         self.assertNotIn("A small corner", archive)
         self.assertIn('<footer class="blog-footer"><p>Always learning, always becoming.</p><a href="#top" class="back-top">', archive)
+
+    def test_homepage_asset_versions_follow_content(self):
+        shutil.copytree(ROOT / "scripts/templates", self.root / "scripts/templates")
+        shutil.copy2(ROOT / "index.html", self.root / "index.html")
+        css = self.root / "assets/css/home.css"
+        js = self.root / "assets/js/home.js"
+        for asset in (css, js):
+            asset.parent.mkdir(parents=True)
+            asset.write_text("/* initial version */")
+
+        for stylesheet in ("body { color: black; }", "body { color: purple; }"):
+            css.write_text(stylesheet)
+            with redirect_stdout(StringIO()):
+                build(self.root)
+            homepage = (self.root / "_site/index.html").read_text()
+            for asset in (css, js):
+                version = sha256(asset.read_bytes()).hexdigest()[:12]
+                self.assertIn(f'"{asset.relative_to(self.root)}?v={version}"', homepage)
 
     def test_build_order_links_assets_and_markdown(self):
         shutil.copytree(ROOT / "scripts/templates", self.root / "scripts/templates")
