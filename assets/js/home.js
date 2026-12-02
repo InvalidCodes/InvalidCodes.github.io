@@ -56,35 +56,6 @@ document.querySelectorAll(".career-card[data-present]").forEach((card) => {
   card.style.gridRowStart = String(Math.max(1, Math.min(84, currentMonthRow)));
 });
 
-const publicationList = document.querySelector("#publication-list");
-const publicationFilters = document.querySelector(".publication-filters");
-
-if (publicationList && publicationFilters) {
-  // Preserve the original date order independently of subsequent DOM reordering.
-  const byDate = Array.from(publicationList.children);
-  const selected = byDate
-    .filter((paper) => paper.hasAttribute("data-selected-rank"))
-    .sort((a, b) => Number(a.dataset.selectedRank) - Number(b.dataset.selectedRank));
-  const buttons = Array.from(publicationFilters.querySelectorAll("button"));
-
-  const setPublicationView = (view) => {
-    const isSelected = view === "selected";
-    byDate.forEach((paper) => {
-      paper.hidden = isSelected && !paper.hasAttribute("data-selected-rank");
-    });
-    (isSelected ? selected : byDate).forEach((paper) => publicationList.append(paper));
-    buttons.forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.publicationView === view));
-    });
-  };
-
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => setPublicationView(button.dataset.publicationView));
-  });
-  setPublicationView("selected");
-  publicationFilters.hidden = false;
-}
-
 const newsList = document.querySelector(".news-list");
 const newsToggle = document.querySelector(".news-toggle");
 const NEWS_VISIBLE = 4;
