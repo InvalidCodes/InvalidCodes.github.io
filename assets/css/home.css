@@ -498,49 +498,6 @@ li {
   margin: 0;
 }
 
-.publication-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.publication-filters[hidden],
-.work-item[hidden] {
-  display: none;
-}
-
-.publication-filters button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 26px;
-  padding: 3px 8px;
-  border: 1px solid rgba(78, 42, 132, 0.2);
-  border-radius: 999px;
-  background: rgba(78, 42, 132, 0.055);
-  color: var(--accent-dark);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 650;
-  line-height: 1.6;
-  cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease;
-}
-
-.publication-filters button:hover {
-  background: rgba(78, 42, 132, 0.1);
-  border-color: rgba(78, 42, 132, 0.35);
-}
-
-.publication-filters button[aria-pressed="true"] {
-  background: rgba(78, 42, 132, 0.14);
-  border-color: rgba(78, 42, 132, 0.45);
-}
-
-.publication-filters button:focus-visible {
-  outline: 3px solid rgba(78, 42, 132, 0.25);
-  outline-offset: 3px;
-}
-
 .work-list {
   display: grid;
   gap: 20px;
@@ -699,15 +656,15 @@ li {
 
 .career-board {
   display: grid;
-  min-width: 960px;
-  grid-template-columns: 74px repeat(3, minmax(0, 1fr));
+  min-width: 760px;
+  grid-template-columns: 74px minmax(0, 2fr) minmax(0, 3fr);
   gap: 0 12px;
 }
 
 .career-head {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 74px repeat(3, minmax(0, 1fr));
+  grid-template-columns: 74px minmax(0, 2fr) minmax(0, 3fr);
   gap: 12px;
   padding: 0 0 10px;
   color: var(--accent-dark);
@@ -766,8 +723,10 @@ li {
 .career-lane-education {
   grid-column: 2;
 }
-.career-lane-research { grid-column: 3; }
-.career-lane-industry { grid-column: 4; }
+.career-lane-research {
+  grid-column: 3;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
 .career-card {
   z-index: 1;
@@ -789,11 +748,6 @@ li {
   border-color: #40ab99;
 }
 
-.career-card-industry {
-  --card-fill: #fff7d6;
-  border-color: #d9ad39;
-}
-
 .career-card-copy {
   position: absolute;
   top: 0;
@@ -802,10 +756,6 @@ li {
   padding: 6px 9px;
   border-radius: 4px;
   background: var(--card-fill);
-}
-
-.career-wegwiser .career-card-copy {
-  padding: 0 7px;
 }
 
 /* Row 1 is Dec 2027; row 84 is Jan 2021. End month starts a card,
@@ -822,17 +772,14 @@ li {
 
 .career-mll { grid-row: 14 / 29; grid-column: 1; }
 .career-arc { grid-row: 16 / 20; grid-column: 2; }
-.career-scale { grid-row: 28 / 34; grid-column: 2; }
+.career-scale { grid-row: 28 / 34; grid-column: 2 / -1; }
 .career-robomaster-vision { grid-row: 57 / 77; grid-column: 1 / -1; }
 .career-robomaster-mechanical {
   grid-row: 67 / 77;
   grid-column: 1 / -1;
   margin-left: 16px;
 }
-.career-baai { grid-row: 14 / 16; grid-column: 1 / -1; }
-.career-wegwiser { grid-row: 25 / 27; grid-column: 1 / -1; }
-.career-duo { grid-row: 29 / 34; grid-column: 1 / -1; }
-.career-saic { grid-row: 44 / 51; grid-column: 1 / -1; }
+.career-baai { grid-row: 14 / 16; grid-column: 3; }
 
 .career-card h3 {
   margin: 0 0 3px;
@@ -856,20 +803,6 @@ li {
 .career-card .career-card-detail {
   margin-top: 4px;
   color: var(--muted);
-}
-
-.career-wegwiser h3,
-.career-duo h3 {
-  margin-bottom: 0;
-}
-
-.career-wegwiser p,
-.career-duo p {
-  font-size: 0.73rem;
-}
-
-.career-wegwiser p {
-  line-height: 1.25;
 }
 
 .timeline-item {
