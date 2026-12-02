@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from datetime import date, datetime
+from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
 from itertools import groupby
@@ -310,6 +311,10 @@ def build(root=ROOT):
         destination.write_text(template.render(**page_context), encoding="utf-8")
 
     homepage = (root / "index.html").read_text(encoding="utf-8")
+    for asset in ("assets/css/home.css", "assets/js/home.js"):
+        if f'"{asset}"' in homepage:
+            version = sha256((output / asset).read_bytes()).hexdigest()[:12]
+            homepage = homepage.replace(f'"{asset}"', f'"{asset}?v={version}"')
     previews = [f'<a class="home-blog-entry" href="{post["url"]}"><span>{post["display_date"]} · {post["reading_minutes"]} min read</span><strong>{escape(post["title"])} <span aria-hidden="true">↗</span></strong></a>' for post in archive_posts["all"][:3]]
     if previews:
         homepage = re.sub(r"(?s)(<!-- BLOG_PREVIEW_START -->).*?(<!-- BLOG_PREVIEW_END -->)",
