@@ -512,6 +512,15 @@ li {
 
 .work-item h3 {
   color: var(--accent-dark);
+  text-wrap: balance;
+}
+
+.publication-awards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 1.3em;
+  margin-bottom: 7px;
+  color: var(--accent);
 }
 
 .work-item .authors {
@@ -523,6 +532,7 @@ li {
 .author-me {
   color: var(--alert);
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .publication-visual {
