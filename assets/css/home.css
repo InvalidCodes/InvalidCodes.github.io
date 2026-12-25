@@ -783,7 +783,6 @@ li {
 
 .career-mll { grid-row: 14 / 29; grid-column: 1; }
 .career-arc { grid-row: 16 / 20; grid-column: 2; }
-.career-scale { grid-row: 28 / 34; grid-column: 2 / -1; }
 .career-robomaster-vision { grid-row: 57 / 77; grid-column: 1 / -1; }
 .career-robomaster-mechanical {
   grid-row: 67 / 77;

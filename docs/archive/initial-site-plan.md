@@ -316,15 +316,14 @@ Publication 排版：
 
 ### 3.9 Experience
 
-当前使用纵向时间线，共七项：
+当前使用纵向时间线，共六项：
 
 1. Jun 2026–Present：Research Intern · ARC Lab, University of San Diego。
 2. Sep 2025–Present：Research Intern · MLL Lab, Northwestern University。
 3. Nov 2025–Dec 2025：AI Engineer Intern · Wegwiser。
-4. Apr 2025–Aug 2025：Research Intern · Scale Lab, Shanghai Jiao Tong University。
-5. Apr 2025–Aug 2025：AI Engineer Intern · Duo LuoLuo。
-6. Nov 2023–May 2024：Software Engineer Intern · SAIC Maxus。
-7. Sep 2021–Apr 2023：Vision Group Member · RoboMaster Robotics Competition (National Third Prize)。
+4. Apr 2025–Aug 2025：AI Engineer Intern · Duo LuoLuo。
+5. Nov 2023–May 2024：Software Engineer Intern · SAIC Maxus。
+6. Sep 2021–Apr 2023：Vision Group Member · RoboMaster Robotics Competition (National Third Prize)。
 
 样式：
 
@@ -336,7 +335,6 @@ Publication 排版：
 
 - 第一项正文 About 写的是 UCSD，Experience 写的是 `University of San Diego`。两者是不同学校，应确认后统一；如果是 Prof. Michael Yip 的实验室，通常应核对是否为 UC San Diego。
 - `ARC Lab`/`ARCLab` 的正式空格和大小写。
-- `Scale Lab` 的正式名称和机构链接。
 - `Duo LuoLuo` 与 `Wegwiser` 的官方英文拼写。
 - RoboMaster 的时间、成员身份和 `National Third Prize` 奖项表述是否与正式获奖证明一致。
 - 是否为每段经历增加 1–3 条成果描述；目前只有职位与时间。
